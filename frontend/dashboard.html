@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard - Quản lý chi tiêu</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h2>Tổng quan chi tiêu</h2>
+      <div>
+        <button onclick="location.href='transactions.html'">Quản lý giao dịch</button>
+        <button class="secondary" onclick="logout()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div>Tổng thu nhập</div>
+        <div id="total-income" class="stat-value income">0 ₫</div>
+      </div>
+      <div class="card">
+        <div>Tổng chi tiêu</div>
+        <div id="total-expense" class="stat-value expense">0 ₫</div>
+      </div>
+      <div class="card">
+        <div>Số dư</div>
+        <div id="balance" class="stat-value balance">0 ₫</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Giao dịch gần nhất</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Danh mục</th>
+            <th>Ghi chú</th>
+            <th>Số tiền</th>
+          </tr>
+        </thead>
+        <tbody id="recent-list">
+          <tr><td colspan="4">Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    if (!localStorage.getItem("token")) {
+      window.location.href = "index.html";
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "index.html";
+    }
+
+    async function loadDashboard() {
+      try {
+        const data = await apiFetch("/dashboard");
+        document.getElementById("total-income").textContent = formatVND(data.totalIncome);
+        document.getElementById("total-expense").textContent = formatVND(data.totalExpense);
+        document.getElementById("balance").textContent = formatVND(data.balance);
+
+        const tbody = document.getElementById("recent-list");
+        const items = data.recentTransactions || [];
+
+        if (items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4">Chưa có giao dịch nào.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = items.map(t => `
+          <tr>
+            <td>${t.date}</td>
+            <td>${t.categoryName || ""}</td>
+            <td>${t.note || ""}</td>
+            <td class="${t.type === "income" ? "income" : "expense"}">
+              ${t.type === "income" ? "+" : "-"}${formatVND(t.amount)}
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        document.getElementById("recent-list").innerHTML =
+          `<tr><td colspan="4" class="error">${err.message}</td></tr>`;
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

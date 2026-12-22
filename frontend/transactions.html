@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Giao dịch - Quản lý chi tiêu</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h2>Quản lý giao dịch</h2>
+      <div>
+        <button class="secondary" onclick="location.href='dashboard.html'">Dashboard</button>
+        <button class="secondary" onclick="logout()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="form-heading">Thêm giao dịch</h3>
+      <div id="error-msg" class="error"></div>
+      <form id="tx-form">
+        <input type="hidden" id="tx-id" />
+        <select id="type">
+          <option value="expense">Chi tiêu</option>
+          <option value="income">Thu nhập</option>
+        </select>
+        <input type="text" id="category" placeholder="Danh mục (vd: Ăn uống, Lương)" required />
+        <input type="number" id="amount" placeholder="Số tiền (VNĐ)" min="1" required />
+        <input type="date" id="date" required />
+        <input type="text" id="note" placeholder="Ghi chú" />
+        <button type="submit">Lưu giao dịch</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Lọc & Thống kê</h3>
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: center;">
+        <input type="text" id="filter-keyword" placeholder="Tìm ghi chú / danh mục..." />
+        <select id="filter-type">
+          <option value="">Tất cả</option>
+          <option value="income">Thu nhập</option>
+          <option value="expense">Chi tiêu</option>
+        </select>
+        <input type="month" id="filter-month" />
+        <button type="button" onclick="loadTransactions()">Lọc</button>
+      </div>
+      <div id="summary" style="margin-top: 8px; font-weight: 600;"></div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Danh mục</th>
+            <th>Ghi chú</th>
+            <th>Số tiền</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="tx-list">
+          <tr><td colspan="5">Đang tải...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    if (!localStorage.getItem("token")) location.href = "index.html";
+    const logout = () => { localStorage.removeItem("token"); location.href = "index.html"; };
+
+    document.getElementById("date").valueAsDate = new Date();
+
+    async function loadTransactions() {
+      const keyword = document.getElementById("filter-keyword").value.trim();
+      const type = document.getElementById("filter-type").value;
+      const month = document.getElementById("filter-month").value;
+      const params = new URLSearchParams({ keyword, type, month });
+
+      const tbody = document.getElementById("tx-list");
+      try {
+        const items = await apiFetch(`/transactions?${params.toString()}`);
+        const list = Array.isArray(items) ? items : (items.data || []);
+
+        const income = list.filter(x => x.type === "income").reduce((s, x) => s + Number(x.amount || 0), 0);
+        const expense = list.filter(x => x.type === "expense").reduce((s, x) => s + Number(x.amount || 0), 0);
+        document.getElementById("summary").textContent =
+          `Tổng thu: ${formatVND(income)} | Tổng chi: ${formatVND(expense)} | Chênh lệch: ${formatVND(income - expense)}`;
+
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="5">Không có giao dịch phù hợp.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map(t => `
+          <tr>
+            <td>${t.date || ""}</td>
+            <td>${t.categoryName || t.category || ""}</td>
+            <td>${t.note || ""}</td>
+            <td class="${t.type === "income" ? "income" : "expense"}">
+              ${t.type === "income" ? "+" : "-"}${formatVND(t.amount)}
+            </td>
+            <td>
+              <button class="secondary" style="width:auto;padding:4px 8px;" onclick='editTx(${JSON.stringify(t)})'>Sửa</button>
+              <button style="width:auto;padding:4px 8px;background:#dc2626;" onclick="deleteTx('${t.id}')">Xóa</button>
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" class="error">${e.message}</td></tr>`;
+      }
+    }
+
+    function editTx(t) {
+      document.getElementById("tx-id").value = t.id;
+      document.getElementById("type").value = t.type || "expense";
+      document.getElementById("category").value = t.categoryName || t.category || "";
+      document.getElementById("amount").value = t.amount;
+      document.getElementById("date").value = (t.date || "").slice(0, 10);
+      document.getElementById("note").value = t.note || "";
+      document.getElementById("form-heading").textContent = "Sửa giao dịch";
+    }
+
+    async function deleteTx(id) {
+      if (!confirm("Xóa giao dịch này?")) return;
+      await apiFetch(`/transactions/${id}`, { method: "DELETE" });
+      loadTransactions();
+    }
+
+    document.getElementById("tx-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("error-msg");
+      errEl.textContent = "";
+
+      const id = document.getElementById("tx-id").value;
+      const payload = {
+        type: document.getElementById("type").value,
+        category: document.getElementById("category").value.trim(),
+        amount: Number(document.getElementById("amount").value),
+        date: document.getElementById("date").value,
+        note: document.getElementById("note").value.trim(),
+      };
+
+      if (!payload.category || payload.amount <= 0 || !payload.date) {
+        errEl.textContent = "Vui lòng nhập đầy đủ danh mục, ngày và số tiền > 0.";
+        return;
+      }
+
+      try {
+        await apiFetch(id ? `/transactions/${id}` : "/transactions", {
+          method: id ? "PUT" : "POST",
+          body: JSON.stringify(payload),
+        });
+        e.target.reset();
+        document.getElementById("tx-id").value = "";
+        document.getElementById("form-heading").textContent = "Thêm giao dịch";
+        document.getElementById("date").valueAsDate = new Date();
+        loadTransactions();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    loadTransactions();
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Đăng nhập - Quản lý chi tiêu</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="card auth-box">
+    <h2 id="form-title">Đăng nhập</h2>
+    <div id="error-msg" class="error"></div>
+
+    <form id="auth-form">
+      <div id="name-group" style="display: none;">
+        <label>Họ tên</label>
+        <input type="text" id="fullname" placeholder="Nguyễn Văn A" />
+      </div>
+
+      <label>Email</label>
+      <input type="email" id="email" placeholder="ban@email.com" required />
+
+      <label>Mật khẩu</label>
+      <input type="password" id="password" placeholder="••••••••" required />
+
+      <button type="submit" id="submit-btn">Đăng nhập</button>
+    </form>
+
+    <button type="button" class="secondary" id="toggle-mode">
+      Chưa có tài khoản? Đăng ký
+    </button>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let isRegister = false;
+    const title = document.getElementById("form-title");
+    const nameGroup = document.getElementById("name-group");
+    const submitBtn = document.getElementById("submit-btn");
+    const toggleBtn = document.getElementById("toggle-mode");
+    const errorMsg = document.getElementById("error-msg");
+
+    toggleBtn.addEventListener("click", () => {
+      isRegister = !isRegister;
+      title.textContent = isRegister ? "Đăng ký" : "Đăng nhập";
+      nameGroup.style.display = isRegister ? "block" : "none";
+      submitBtn.textContent = isRegister ? "Tạo tài khoản" : "Đăng nhập";
+      toggleBtn.textContent = isRegister
+        ? "Đã có tài khoản? Đăng nhập"
+        : "Chưa có tài khoản? Đăng ký";
+      errorMsg.textContent = "";
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = "";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const fullName = document.getElementById("fullname").value.trim();
+
+      try {
+        const endpoint = isRegister ? "/auth/register" : "/auth/login";
+        const body = isRegister ? { fullName, email, password } : { email, password };
+
+        const data = await apiFetch(endpoint, {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+
+        if (isRegister) {
+          alert("Đăng ký thành công! Mời đăng nhập.");
+          toggleBtn.click();
+          return;
+        }
+
+        localStorage.setItem("token", data.token);
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        errorMsg.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
