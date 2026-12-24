@@ -76,7 +76,10 @@
       const keyword = document.getElementById("filter-keyword").value.trim();
       const type = document.getElementById("filter-type").value;
       const month = document.getElementById("filter-month").value;
-      const params = new URLSearchParams({ keyword, type, month });
+      const params = new URLSearchParams();
+        if (keyword) params.set("keyword", keyword.trim());
+        if (type) params.set("type", type);
+        if (month) params.set("month", month);
 
       const tbody = document.getElementById("tx-list");
       try {

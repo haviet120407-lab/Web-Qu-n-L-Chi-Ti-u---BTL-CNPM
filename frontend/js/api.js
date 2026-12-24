@@ -11,7 +11,7 @@ async function apiFetch(endpoint, options = {}) {
   const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
 
-  if (res.status === 401) {
+  if (res.status === 401 && !endpoint.includes("auth/")) {
     localStorage.removeItem("token");
     window.location.href = "index.html";
     return;
