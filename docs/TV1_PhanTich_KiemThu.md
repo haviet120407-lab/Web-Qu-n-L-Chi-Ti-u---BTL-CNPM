@@ -45,16 +45,15 @@ Các trường hợp chưa chạy trên môi trường tích hợp hoặc chưa 
 
 ## 4. Danh sách phát hiện
 
-Các mã BUG-01…BUG-06 là mã tham chiếu nội bộ của hồ sơ kiểm thử, không phải Jira issue key.
+Các mã BUG-01, BUG-02, BUG-04, BUG-05 và BUG-06 là mã tham chiếu nội bộ của hồ sơ kiểm thử, không phải Jira issue key.
 
 | Mã | Test Case / phạm vi | Nội dung phát hiện | Mức độ | Trạng thái rà soát |
 |---|---|---|---|---|
-| BUG-01 | TC-11 | Dashboard sử dụng trường categoryName trong khi API trả về category, có thể làm trống cột Danh mục | Cao | Cần sửa và retest |
-| BUG-02 | TC-06, TC-07 | Mã nguồn apiFetch đã loại trừ endpoint auth khỏi nhánh tự chuyển hướng khi HTTP 401 | Cao | Chờ retest TC-06/07; chưa xác nhận E2E |
-| BUG-03 | Cấu hình bảo mật | Tệp backend/.env.example trên main từng chứa giá trị cấu hình không phải placeholder ở trường nhạy cảm | Nghiêm trọng | Chờ thay placeholder, rà soát lịch sử Git và xoay vòng bí mật nếu giá trị cũ là thông tin thật |
-| BUG-04 | TC-19, TC-22 | Ứng dụng chính chưa có đầy đủ CRUD danh mục riêng và giao diện lọc theo khoảng ngày | Trung bình | Chưa hoàn thiện |
-| BUG-05 | TC-03, TC-09, TC-16, TC-18 | Còn rủi ro khi xử lý ghi chú, dựng HTML từ dữ liệu, sửa giao dịch và đăng xuất; cần kiểm tra lại trên bản tích hợp | Trung bình | Cần sửa/kiểm tra lại |
-| BUG-06 | Minh chứng SQL Q6 | Ảnh kết quả truy vấn Q6 chưa thể hiện đầy đủ dòng dữ liệu tháng 12/2026 | Thấp | Cần thay ảnh minh chứng; đây là lỗi tài liệu, không phải lỗi chức năng |
+| BUG-01 | TC-11 | Dashboard dùng sai tên thuộc tính danh mục; đã sửa giao diện đọc trường category và escape nội dung động | Trung bình | Đã sửa mã nguồn; chờ retest |
+| BUG-02 | TC-06, TC-07 | Cần xác nhận thông báo lỗi đăng nhập sai/email không tồn tại | Trung bình | Chờ kiểm thử tích hợp |
+| BUG-04 | TC-19, TC-22 | Thiếu CRUD danh mục riêng và giao diện lọc theo khoảng ngày | Trung bình | Chưa hoàn thiện |
+| BUG-05 | TC-03, TC-09, TC-16, TC-18 | Cần retest dữ liệu ghi chú, sửa giao dịch và đăng xuất; đã bổ sung escape dữ liệu ở giao diện | Trung bình | Đã sửa một phần; chờ retest |
+| BUG-06 | Minh chứng SQL Q6 | Ảnh truy vấn Q6 chưa thể hiện đầy đủ dữ liệu tháng 12/2026 | Thấp | Cần thay ảnh minh chứng |
 
 ## 5. Giới hạn và điều kiện đánh giá
 
@@ -66,7 +65,7 @@ Các mã BUG-01…BUG-06 là mã tham chiếu nội bộ của hồ sơ kiểm t
 
 ## 6. Kết luận
 
-Nhóm đã xây dựng bộ tài liệu phân tích, Prototype giao diện sáu màn hình, 24 Test Case và danh sách phát hiện phục vụ rà soát chất lượng MVP. Kết quả hiện tại cho thấy một số hạng mục đã được đối chiếu ở mức mã nguồn, nhưng vẫn còn các trường hợp cần kiểm thử tích hợp, đo hiệu năng và xử lý vấn đề bảo mật cấu hình. Vì vậy, báo cáo không kết luận toàn bộ hệ thống đã hoàn tất kiểm thử E2E.
+Nhóm đã xây dựng bộ tài liệu phân tích, Prototype giao diện sáu màn hình, 24 Test Case và danh sách phát hiện phục vụ rà soát chất lượng MVP. Kết quả hiện tại cho thấy một số hạng mục đã được đối chiếu ở mức mã nguồn, nhưng vẫn còn các trường hợp cần kiểm thử tích hợp, đo hiệu năng và hoàn thiện chức năng. Vì vậy, báo cáo không kết luận toàn bộ hệ thống đã hoàn tất kiểm thử E2E.
 
 ## 7. Phân công và tỷ lệ đóng góp
 
