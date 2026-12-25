@@ -66,4 +66,4 @@ Mở trực tiếp tệp [`prototype/prototype.html`](prototype/prototype.html) 
 
 ## Kiểm thử
 
-Workbook hiện có 24 Test Case. Kết quả rà soát được phân biệt giữa Code Audit, kiểm thử một phần, trường hợp chưa đạt, trường hợp chờ chạy lại E2E và trường hợp chờ đo hiệu năng. Code Audit không được xem là kiểm thử E2E; chỉ ghi nhận Passed khi đã thực thi trên môi trường phù hợp và có kết quả/bằng chứng tương ứng.
+Workbook hiện có 24 Test Case. Xem [Biên bản rà soát và kiểm thử tích hợp](testing/BienBan_RaSoat_KiemThu.md) để biết các chỉnh sửa, ma trận retest và những trường hợp chưa thể xác nhận E2E. Code Audit không được xem là kiểm thử E2E; chỉ ghi nhận Passed khi đã thực thi trên môi trường phù hợp và có kết quả/bằng chứng tương ứng.
