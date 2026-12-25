@@ -1,7 +1,7 @@
 # Quản lý chi tiêu cá nhân
 
 ## Liên kết nhóm
-- Figma: (dán link Figma của TV1)
+- Demo Web
 - Jira: (dán link Jira của nhóm)
 - Test Case: (dán link bảng Test Case của TV1)
 
