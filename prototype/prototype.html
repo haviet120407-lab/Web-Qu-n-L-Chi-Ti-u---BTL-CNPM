@@ -1,1 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype UI - Quản lý chi tiêu cá nhân (Nhóm 6)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --income: #16a34a;
+      --income-soft: #f0fdf4;
+      --expense: #dc2626;
+      --expense-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
+    /* Prototype Toolbar */
+    .proto-bar {
+      background: #1e293b; color: #f8fafc; padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid #334155;
+    }
+    .proto-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .proto-badge { background: #2563eb; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .proto-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .proto-nav button {
+      background: #334155; color: #e2e8f0; border: 1px solid #475569;
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .proto-nav button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .proto-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; cursor: pointer; }
+
+    /* Stage */
+    .stage { flex: 1; padding: 24px; display: flex; justify-content: center; align-items: flex-start; overflow: auto; }
+    .frame {
+      width: 1120px; min-height: 640px; background: var(--bg); border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45); overflow: hidden; display: none; border: 1px solid #334155;
+    }
+    .frame.active { display: block; }
+    .browser-bar {
+      background: #e2e8f0; padding: 8px 14px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dots .r { background: #ef4444; } .dots .y { background: #f59e0b; } .dots .g { background: #22c55e; }
+    .url-bar { background: #fff; border-radius: 6px; padding: 3px 12px; flex: 1; max-width: 460px; color: #334155; border: 1px solid #cbd5e1; }
+
+    /* App Layout */
+    .auth-wrap { padding: 48px 24px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; max-width: 960px; margin: 0 auto; align-items: center; }
+    .auth-hero h1 { font-size: 30px; margin: 0 0 12px; color: #0f172a; line-height: 1.25; }
+    .auth-hero p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+    .feature-pill { display: flex; align-items: center; gap: 10px; background: #fff; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; font-size: 13px; }
+    .feature-pill .ico { width: 28px; height: 28px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+    .auth-card { padding: 28px; }
+    .auth-card h2 { margin: 0 0 4px; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin: 12px 0 5px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #fff;
+    }
+    input.is-error { border-color: var(--expense); background: var(--expense-soft); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 10px 16px;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-block { width: 100%; margin-top: 16px; }
+    .btn-ghost { background: #f1f5f9; color: #1e293b; border: 1px solid var(--border); }
+    .btn-danger { background: var(--expense); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    .alert {
+      padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px; display: none;
+      border: 1px solid transparent; line-height: 1.45;
+    }
+    .alert.show { display: block; }
+    .alert-error { background: var(--expense-soft); color: #991b1b; border-color: #fecaca; }
+    .alert-warn { background: var(--warn-soft); color: #92400e; border-color: #fde68a; }
+    .alert-ok { background: var(--income-soft); color: #166534; border-color: #bbf7d0; }
+
+    /* Sidebar + Content */
+    .app-shell { display: grid; grid-template-columns: 220px 1fr; min-height: 600px; }
+    .sidebar { background: #fff; border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; color: var(--primary); padding: 0 8px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .side-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+      color: #475569; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 4px; border: none; background: transparent; width: 100%; text-align: left;
+    }
+    .side-item.active { background: var(--primary-soft); color: var(--primary); }
+    .side-item:hover { background: #f8fafc; }
+    .side-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+    .user-chip { display: flex; align-items: center; gap: 9px; padding: 8px; font-size: 12px; margin-bottom: 8px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #dbeafe; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    .main { padding: 22px 26px; }
+    .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .page-head h2 { margin: 0; font-size: 20px; }
+    .page-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .stat-card .lbl { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+    .stat-card .val { font-size: 24px; font-weight: 800; margin: 8px 0 4px; }
+    .stat-card .meta { font-size: 11.5px; color: var(--muted); }
+    .income { color: var(--income); } .expense { color: var(--expense); } .balance { color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 9px 10px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); border-bottom: 1px solid var(--border); background: #f8fafc; }
+    td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-in { background: var(--income-soft); color: var(--income); }
+    .badge-ex { background: var(--expense-soft); color: var(--expense); }
+
+    /* Bar chart */
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 14px; }
+    .filter-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap: 8px; align-items: end; }
+    .err-tag { font-size: 11px; color: var(--expense); margin-top: 3px; display: none; }
+    .show-errors .err-tag { display: block; }
+    .show-errors .alert-err-demo { display: block; }
+    .link-btn { background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; padding: 0; font-size: 13px; }
+    .spec-note { font-size: 11.5px; color: #94a3b8; text-align: center; padding: 8px 16px 16px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .cat-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div class="proto-title">
+      <span class="proto-badge">FIGMA-STYLE PROTOTYPE</span>
+      Web Quản lý Chi tiêu Cá nhân (MVP) — Nhóm 6 · 261CSE153105
+    </div>
+    <div class="proto-nav">
+      <button onclick="showScreen('login')" id="nav-login" class="active">1. Đăng nhập</button>
+      <button onclick="showScreen('register')" id="nav-register">2. Đăng ký</button>
+      <button onclick="showScreen('dashboard')" id="nav-dashboard">3. Dashboard</button>
+      <button onclick="showScreen('transactions')" id="nav-transactions">4. Giao dịch (CRUD)</button>
+      <button onclick="showScreen('categories')" id="nav-categories">5. Danh mục</button>
+      <button onclick="showScreen('statistics')" id="nav-statistics">6. Lọc & Thống kê</button>
+    </div>
+    <label class="proto-toggle">
+      <input type="checkbox" id="toggle-errors" onchange="document.body.classList.toggle('show-errors', this.checked)" />
+      Hiển thị trạng thái lỗi (BR)
+    </label>
+  </div>
+
+  <div class="stage">
+    <!-- 1. LOGIN -->
+    <section class="frame active" id="screen-login">
+      <div class="browser-bar">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="url-bar">localhost:5500/frontend/index.html</div>
+        <span>MH-01 · Đăng nhập (US-02)</span>
+      </div>
+      <div class="auth-wrap">
+        <div class="auth-hero">
+          <div style="color:var(--primary);font-weight:700;font-size:13px;margin-bottom:8px;">● QUẢN LÝ CHI TIÊU CÁ NHÂN</div>
+          <h1>Theo dõi thu chi rõ ràng, chủ động tài chính mỗi tháng</h1>
+          <p>Ứng dụng web MVP giúp ghi chép thu/chi nhanh chóng, phân loại theo danh mục, lọc giao dịch linh hoạt và bảo mật dữ liệu riêng tư theo từng tài khoản.</p>
+          <div class="feature-pill"><span class="ico">₫</span><span>Theo dõi Tổng thu, Tổng chi & Số dư tức thời</span></div>
+          <div class="feature-pill"><span class="ico">◫</span><span>Quản lý danh mục Thu/Chi & tìm kiếm theo từ khóa</span></div>
+          <div class="feature-pill"><span class="ico">✓</span><span>Mật khẩu băm bcrypt · Khóa tạm sau 5 lần nhập sai</span></div>
+        </div>
+        <div class="card auth-card">
+          <h2>Đăng nhập</h2>
+          <p class="sub">Đăng nhập bằng email và mật khẩu đã đăng ký</p>
+          <div class="alert alert-error alert-err-demo">
+            <strong>Lỗi (BR-02 / BR-03):</strong> Email hoặc mật khẩu không chính xác. <em>(Sai 5 lần liên tiếp sẽ tạm khóa tài khoản 15 phút.)</em>
+          </div>
+          <label>Email *</label>
+          <input type="email" value="minhanh@example.com" placeholder="ban@email.com" />
+          <label>Mật khẩu *</label>
+          <input type="password" value="••••••••" placeholder="Nhập mật khẩu" />
+          <button class="btn btn-block" onclick="showScreen('dashboard')">Đăng nhập</button>
+          <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted);">
+            Chưa có tài khoản? <button class="link-btn" onclick="showScreen('register')">Đăng ký ngay</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REGISTER -->
+    <section class="frame" id="screen-register">
+      <div class="browser-bar">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="url-bar">localhost:5500/frontend/index.html#register</div>
+        <span>MH-02 · Đăng ký (US-01)</span>
+      </div>
+      <div class="auth-wrap">
+        <div class="auth-hero">
+          <div style="color:var(--primary);font-weight:700;font-size:13px;margin-bottom:8px;">● TẠO TÀI KHOẢN MỚI</div>
+          <h1>Bắt đầu quản lý tài chính cá nhân chỉ trong 30 giây</h1>
+          <p>Mỗi tài khoản sở hữu không gian danh mục và giao dịch hoàn toàn tách biệt (BR-06). Mật khẩu được băm bằng bcrypt trước khi lưu vào SQL Server (BR-02).</p>
+          <div class="feature-pill"><span class="ico">1</span><span>Nhập họ tên, email hợp lệ (không trùng lặp)</span></div>
+          <div class="feature-pill"><span class="ico">2</span><span>Mật khẩu tối thiểu 6 ký tự</span></div>
+          <div class="feature-pill"><span class="ico">3</span><span>Đăng nhập và ghi chép giao dịch ngay</span></div>
+        </div>
+        <div class="card auth-card">
+          <h2>Đăng ký tài khoản</h2>
+          <p class="sub">Điền thông tin bên dưới để tạo tài khoản mới</p>
+          <div class="alert alert-error alert-err-demo">
+            <strong>Lỗi (BR-01):</strong> Email đã được sử dụng. Vui lòng dùng email khác.
+          </div>
+          <label>Họ và tên *</label>
+          <input type="text" value="Nguyễn Minh Anh" placeholder="Nguyễn Văn A" />
+          <label>Email *</label>
+          <input type="email" value="minhanh@example.com" class="" placeholder="ban@email.com" />
+          <label>Mật khẩu *</label>
+          <input type="password" value="12345" placeholder="Tối thiểu 6 ký tự" />
+          <div class="err-tag">Mật khẩu phải có ít nhất 6 ký tự (BR-02).</div>
+          <button class="btn btn-block" onclick="showScreen('login')">Tạo tài khoản</button>
+          <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted);">
+            Đã có tài khoản? <button class="link-btn" onclick="showScreen('login')">Quay lại đăng nhập</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DASHBOARD -->
+    <section class="frame" id="screen-dashboard">
+      <div class="browser-bar">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="url-bar">localhost:5500/frontend/dashboard.html</div>
+        <span>MH-03 · Dashboard tổng quan (US-03)</span>
+      </div>
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand"><div class="brand-logo">₫</div><span>ChiTiêu MVP</span></div>
+          <button class="side-item active" onclick="showScreen('dashboard')">▦ Dashboard</button>
+          <button class="side-item" onclick="showScreen('transactions')">⇄ Giao dịch</button>
+          <button class="side-item" onclick="showScreen('categories')">◫ Danh mục</button>
+          <button class="side-item" onclick="showScreen('statistics')">◔ Lọc & Thống kê</button>
+          <div class="side-foot">
+            <div class="user-chip"><div class="avatar">MA</div><div><strong>Nguyễn Minh Anh</strong><div style="color:var(--muted);font-size:11px;">minhanh@example.com</div></div></div>
+            <button class="side-item" onclick="showScreen('login')">⎋ Đăng xuất</button>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page-head">
+            <div><h2>Tổng quan chi tiêu</h2><p>Dữ liệu mẫu thật tháng 12/2026 từ CSDL QuanLyChiTieu (User 1)</p></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select style="width:150px;margin:0;"><option>Tháng 12/2026</option><option>Tháng 11/2026</option><option>Tháng 10/2026</option></select>
+              <button class="btn" onclick="showScreen('transactions')">+ Thêm giao dịch</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="card stat-card"><div class="lbl"><span>Tổng thu nhập</span><span class="badge badge-in">Thu</span></div><div class="val income">12.000.000 ₫</div><div class="meta">1 giao dịch lương tháng 12</div></div>
+            <div class="card stat-card"><div class="lbl"><span>Tổng chi tiêu</span><span class="badge badge-ex">Chi</span></div><div class="val expense">4.585.000 ₫</div><div class="meta">7 giao dịch trong tháng</div></div>
+            <div class="card stat-card"><div class="lbl"><span>Số dư hiện tại</span><span class="badge" style="background:var(--primary-soft);color:var(--primary);">Còn lại</span></div><div class="val balance">7.415.000 ₫</div><div class="meta">Tổng thu − Tổng chi = 61,8% thu nhập</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="margin:0;font-size:15px;">Giao dịch gần nhất</h3>
+                <button class="link-btn" onclick="showScreen('transactions')">Xem tất cả →</button>
+              </div>
+              <table>
+                <thead><tr><th>Ngày</th><th>Danh mục</th><th>Ghi chú</th><th style="text-align:right;">Số tiền</th></tr></thead>
+                <tbody>
+                  <tr><td>2026-12-17</td><td><span class="badge badge-ex">Ăn uống</span></td><td>Cà phê làm báo cáo</td><td class="expense" style="text-align:right;font-weight:700;">-55.000 ₫</td></tr>
+                  <tr><td>2026-12-15</td><td><span class="badge badge-ex">Di chuyển</span></td><td>Grab đi học</td><td class="expense" style="text-align:right;font-weight:700;">-65.000 ₫</td></tr>
+                  <tr><td>2026-12-12</td><td><span class="badge badge-ex">Ăn uống</span></td><td>Ăn lẩu cùng nhóm BTL</td><td class="expense" style="text-align:right;font-weight:700;">-420.000 ₫</td></tr>
+                  <tr><td>2026-12-10</td><td><span class="badge badge-ex">Di chuyển</span></td><td>Đổ xăng xe máy</td><td class="expense" style="text-align:right;font-weight:700;">-120.000 ₫</td></tr>
+                  <tr><td>2026-12-08</td><td><span class="badge badge-ex">Ăn uống</span></td><td>Đi siêu thị tuần 1</td><td class="expense" style="text-align:right;font-weight:700;">-380.000 ₫</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 14px;font-size:15px;">Tỷ trọng chi tiêu T12/2026 (Q5)</h3>
+              <div class="bar-row"><div class="bar-meta"><span>Nhà ở & Điện nước (1 GD)</span><span>3.500.000 ₫ (76%)</span></div><div class="bar-track"><div class="bar-fill" style="width:76%;background:#2563eb;"></div></div></div>
+              <div class="bar-row"><div class="bar-meta"><span>Ăn uống (4 GD)</span><span>900.000 ₫ (20%)</span></div><div class="bar-track"><div class="bar-fill" style="width:20%;background:#f59e0b;"></div></div></div>
+              <div class="bar-row"><div class="bar-meta"><span>Di chuyển (2 GD)</span><span>185.000 ₫ (4%)</span></div><div class="bar-track"><div class="bar-fill" style="width:4%;background:#10b981;"></div></div></div>
+              <div class="alert alert-ok show" style="margin-top:16px;margin-bottom:0;">Tổng chi khớp 100% với truy vấn Q5 SQL Server: <strong>4.585.000 ₫</strong></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- 4. TRANSACTIONS -->
+    <section class="frame" id="screen-transactions">
+      <div class="browser-bar">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="url-bar">localhost:5500/frontend/transactions.html</div>
+        <span>MH-04 · Quản lý giao dịch (US-04, US-05)</span>
+      </div>
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand"><div class="brand-logo">₫</div><span>ChiTiêu MVP</span></div>
+          <button class="side-item" onclick="showScreen('dashboard')">▦ Dashboard</button>
+          <button class="side-item active" onclick="showScreen('transactions')">⇄ Giao dịch</button>
+          <button class="side-item" onclick="showScreen('categories')">◫ Danh mục</button>
+          <button class="side-item" onclick="showScreen('statistics')">◔ Lọc & Thống kê</button>
+          <div class="side-foot">
+            <div class="user-chip"><div class="avatar">MA</div><div><strong>Nguyễn Minh Anh</strong><div style="color:var(--muted);font-size:11px;">minhanh@example.com</div></div></div>
+            <button class="side-item" onclick="showScreen('login')">⎋ Đăng xuất</button>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page-head">
+            <div><h2>Quản lý giao dịch</h2><p>Thêm, sửa, xóa các khoản thu/chi với kiểm tra hợp lệ dữ liệu</p></div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <h3 style="margin:0 0 10px;font-size:15px;">Thêm / Sửa giao dịch</h3>
+            <div class="alert alert-error alert-err-demo">
+              <strong>Lỗi nhập liệu (BR-04 / BR-05):</strong> Số tiền phải lớn hơn 0 và không được bỏ trống danh mục hoặc ngày giao dịch.
+            </div>
+            <div class="form-grid">
+              <div><label>Loại giao dịch *</label><select><option>Chi tiêu (expense)</option><option>Thu nhập (income)</option></select></div>
+              <div><label>Danh mục *</label><select><option>Ăn uống</option><option>Di chuyển</option><option>Nhà ở & Điện nước</option><option>Lương</option></select></div>
+              <div><label>Số tiền (VNĐ) *</label><input type="number" value="45000" /><div class="err-tag">Số tiền phải &gt; 0 (BR-04).</div></div>
+              <div><label>Ngày giao dịch *</label><input type="date" value="2026-12-17" /></div>
+            </div>
+            <label>Ghi chú</label>
+            <input type="text" value="Cơm trưa văn phòng" placeholder="Nhập mô tả ngắn..." />
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button class="btn">Lưu giao dịch</button>
+              <button class="btn btn-ghost">Làm mới form</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 10px;font-size:15px;">Danh sách giao dịch tháng 12/2026</h3>
+            <table>
+              <thead><tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Ghi chú</th><th style="text-align:right;">Số tiền</th><th style="text-align:center;">Thao tác</th></tr></thead>
+              <tbody>
+                <tr><td>2026-12-17</td><td><span class="badge badge-ex">Chi</span></td><td>Ăn uống</td><td>Cà phê làm báo cáo</td><td class="expense" style="text-align:right;font-weight:700;">-55.000 ₫</td><td style="text-align:center;"><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></td></tr>
+                <tr><td>2026-12-12</td><td><span class="badge badge-ex">Chi</span></td><td>Ăn uống</td><td>Ăn lẩu cùng nhóm BTL</td><td class="expense" style="text-align:right;font-weight:700;">-420.000 ₫</td><td style="text-align:center;"><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></td></tr>
+                <tr><td>2026-12-03</td><td><span class="badge badge-ex">Chi</span></td><td>Nhà ở & Điện nước</td><td>Tiền thuê phòng và điện nước T12</td><td class="expense" style="text-align:right;font-weight:700;">-3.500.000 ₫</td><td style="text-align:center;"><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></td></tr>
+                <tr><td>2026-12-01</td><td><span class="badge badge-in">Thu</span></td><td>Lương</td><td>Lương tháng 12</td><td class="income" style="text-align:right;font-weight:700;">+12.000.000 ₫</td><td style="text-align:center;"><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- 5. CATEGORIES -->
+    <section class="frame" id="screen-categories">
+      <div class="browser-bar">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="url-bar">localhost:5500/frontend/categories.html (Thiết kế mục tiêu MVP)</div>
+        <span>MH-05 · Quản lý danh mục (US-06)</span>
+      </div>
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand"><div class="brand-logo">₫</div><span>ChiTiêu MVP</span></div>
+          <button class="side-item" onclick="showScreen('dashboard')">▦ Dashboard</button>
+          <button class="side-item" onclick="showScreen('transactions')">⇄ Giao dịch</button>
+          <button class="side-item active" onclick="showScreen('categories')">◫ Danh mục</button>
+          <button class="side-item" onclick="showScreen('statistics')">◔ Lọc & Thống kê</button>
+          <div class="side-foot">
+            <div class="user-chip"><div class="avatar">MA</div><div><strong>Nguyễn Minh Anh</strong><div style="color:var(--muted);font-size:11px;">minhanh@example.com</div></div></div>
+            <button class="side-item" onclick="showScreen('login')">⎋ Đăng xuất</button>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page-head">
+            <div><h2>Quản lý danh mục thu/chi</h2><p>Thiết kế UI mục tiêu cho US-06 (hiện bản code mới tự tạo danh mục khi thêm giao dịch)</p></div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="alert alert-error alert-err-demo"><strong>Lỗi (BR-07):</strong> Không thể tạo trùng tên danh mục trong cùng loại Thu/Chi; không thể xóa danh mục đang có giao dịch tham chiếu (FK).</div>
+            <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end;">
+              <div><label>Tên danh mục mới *</label><input type="text" placeholder="Ví dụ: Sức khỏe, Tiết kiệm..." /></div>
+              <div><label>Loại *</label><select><option>Chi tiêu (Expense)</option><option>Thu nhập (Income)</option></select></div>
+              <button class="btn" style="height:38px;">+ Thêm danh mục</button>
+            </div>
+          </div>
+          <div class="cat-grid">
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;color:var(--income);">Danh mục Thu nhập (2)</h3>
+              <div class="cat-item"><div><strong>Lương</strong><div style="font-size:11.5px;color:var(--muted);">3 giao dịch</div></div><div><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></div></div>
+              <div class="cat-item"><div><strong>Thưởng & Làm thêm</strong><div style="font-size:11.5px;color:var(--muted);">1 giao dịch</div></div><div><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></div></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;color:var(--expense);">Danh mục Chi tiêu (5)</h3>
+              <div class="cat-item"><div><strong>Ăn uống</strong><div style="font-size:11.5px;color:var(--muted);">9 giao dịch</div></div><div><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></div></div>
+              <div class="cat-item"><div><strong>Di chuyển</strong><div style="font-size:11.5px;color:var(--muted);">4 giao dịch</div></div><div><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></div></div>
+              <div class="cat-item"><div><strong>Nhà ở & Điện nước</strong><div style="font-size:11.5px;color:var(--muted);">3 giao dịch</div></div><div><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></div></div>
+              <div class="cat-item"><div><strong>Mua sắm & Giải trí</strong><div style="font-size:11.5px;color:var(--muted);">2 giao dịch</div></div><div><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></div></div>
+              <div class="cat-item"><div><strong>Học tập</strong><div style="font-size:11.5px;color:var(--muted);">2 giao dịch</div></div><div><button class="btn btn-ghost btn-sm">Sửa</button> <button class="btn btn-danger btn-sm">Xóa</button></div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- 6. STATISTICS & FILTER -->
+    <section class="frame" id="screen-statistics">
+      <div class="browser-bar">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <div class="url-bar">localhost:5500/frontend/transactions.html#stats</div>
+        <span>MH-06 · Lọc & Thống kê cơ bản (US-07, US-08)</span>
+      </div>
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand"><div class="brand-logo">₫</div><span>ChiTiêu MVP</span></div>
+          <button class="side-item" onclick="showScreen('dashboard')">▦ Dashboard</button>
+          <button class="side-item" onclick="showScreen('transactions')">⇄ Giao dịch</button>
+          <button class="side-item" onclick="showScreen('categories')">◫ Danh mục</button>
+          <button class="side-item active" onclick="showScreen('statistics')">◔ Lọc & Thống kê</button>
+          <div class="side-foot">
+            <div class="user-chip"><div class="avatar">MA</div><div><strong>Nguyễn Minh Anh</strong><div style="color:var(--muted);font-size:11px;">minhanh@example.com</div></div></div>
+            <button class="side-item" onclick="showScreen('login')">⎋ Đăng xuất</button>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page-head">
+            <div><h2>Lọc, tìm kiếm & thống kê theo tháng</h2><p>Số liệu đối chiếu trực tiếp từ truy vấn Q5 & Q6 trên SQL Server</p></div>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="alert alert-error alert-err-demo"><strong>Lỗi (BR-08):</strong> Khoảng ngày lọc không hợp lệ (Ngày bắt đầu lớn hơn Ngày kết thúc).</div>
+            <div class="filter-row">
+              <div><label>Từ khóa ghi chú/danh mục</label><input type="text" placeholder="Ví dụ: xăng, lương..." /></div>
+              <div><label>Loại</label><select><option>Tất cả</option><option>Thu nhập</option><option>Chi tiêu</option></select></div>
+              <div><label>Từ ngày</label><input type="date" value="2026-10-01" /></div>
+              <div><label>Đến ngày</label><input type="date" value="2026-12-31" /></div>
+              <button class="btn" style="height:36px;">Áp dụng lọc</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">Tổng hợp Thu – Chi – Số dư 3 tháng (Q6)</h3>
+              <table>
+                <thead><tr><th>Tháng</th><th style="text-align:right;">Tổng thu</th><th style="text-align:right;">Tổng chi</th><th style="text-align:right;">Số dư</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>2026-10</strong></td><td class="income" style="text-align:right;">10.000.000 ₫</td><td class="expense" style="text-align:right;">5.010.000 ₫</td><td class="balance" style="text-align:right;font-weight:700;">4.990.000 ₫</td></tr>
+                  <tr><td><strong>2026-11</strong></td><td class="income" style="text-align:right;">12.000.000 ₫</td><td class="expense" style="text-align:right;">5.210.000 ₫</td><td class="balance" style="text-align:right;font-weight:700;">6.790.000 ₫</td></tr>
+                  <tr><td><strong>2026-12</strong></td><td class="income" style="text-align:right;">12.000.000 ₫</td><td class="expense" style="text-align:right;">4.585.000 ₫</td><td class="balance" style="text-align:right;font-weight:700;">7.415.000 ₫</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 12px;font-size:15px;">Chi tiêu theo danh mục T12/2026 (Q5)</h3>
+              <table>
+                <thead><tr><th>Danh mục</th><th style="text-align:center;">Số GD</th><th style="text-align:right;">Tổng chi</th></tr></thead>
+                <tbody>
+                  <tr><td>Nhà ở & Điện nước</td><td style="text-align:center;">1</td><td class="expense" style="text-align:right;font-weight:700;">3.500.000 ₫</td></tr>
+                  <tr><td>Ăn uống</td><td style="text-align:center;">4</td><td class="expense" style="text-align:right;font-weight:700;">900.000 ₫</td></tr>
+                  <tr><td>Di chuyển</td><td style="text-align:center;">2</td><td class="expense" style="text-align:right;font-weight:700;">185.000 ₫</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+  <div class="spec-note">Prototype tương tác HTML mô phỏng thiết kế Figma (6 màn hình MVP). Có thể bật công tắc “Hiển thị trạng thái lỗi (BR)” để kiểm tra các thông báo lỗi nghiệp vụ.</div>
+
+  <script>
+    function showScreen(name) {
+      document.querySelectorAll('.frame').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.proto-nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+    }
+  </script>
+</body>
+</html>
