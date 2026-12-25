@@ -76,9 +76,9 @@
 
         tbody.innerHTML = items.map(t => `
           <tr>
-            <td>${t.date}</td>
-            <td>${t.categoryName || ""}</td>
-            <td>${t.note || ""}</td>
+            <td>${escapeHTML(t.date)}</td>
+            <td>${escapeHTML(t.category || t.categoryName || "")}</td>
+            <td>${escapeHTML(t.note || "")}</td>
             <td class="${t.type === "income" ? "income" : "expense"}">
               ${t.type === "income" ? "+" : "-"}${formatVND(t.amount)}
             </td>
