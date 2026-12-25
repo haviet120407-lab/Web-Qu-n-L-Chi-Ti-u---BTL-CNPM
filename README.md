@@ -2,8 +2,8 @@
 
 ## Liên kết nhóm
 - Demo Web
-- Jira: (dán link Jira của nhóm)
-- Test Case: (dán link bảng Test Case của TV1)
+- Jira: https://xuannguyen2007vp.atlassian.net/jira/software/projects/QLCT/boards/3?sprintStarted=true&filter=&groupBy=none&sprint=
+- Test Case: https://docs.google.com/spreadsheets/d/1dxaiHfyZagqETZj5PwH6G0xri_9TElarqUJ640C1J9w/edit?gid=460002560#gid=460002560
 
 ## Hướng dẫn cài đặt & chạy
 1. **SQL Server:** Chạy file `.sql` do TV2 cung cấp để tạo database và bảng.
