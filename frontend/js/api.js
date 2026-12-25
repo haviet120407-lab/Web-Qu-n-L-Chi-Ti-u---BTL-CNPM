@@ -23,3 +23,10 @@ async function apiFetch(endpoint, options = {}) {
 function formatVND(amount) {
   return Number(amount || 0).toLocaleString("vi-VN") + " ₫";
 }
+
+// Escape dữ liệu động trước khi chèn vào HTML.
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"\']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "\'": "&#39;",
+  })[char]);
+}
