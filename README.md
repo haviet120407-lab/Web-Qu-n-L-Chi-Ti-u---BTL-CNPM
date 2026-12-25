@@ -1,7 +1,6 @@
 # Quản lý chi tiêu cá nhân
 
 ## Liên kết nhóm
-- Demo Web
 - Jira: https://xuannguyen2007vp.atlassian.net/jira/software/projects/QLCT/boards/3?sprintStarted=true&filter=&groupBy=none&sprint=
 - Test Case: https://docs.google.com/spreadsheets/d/1HAe8qgSosndiAVmyCSjylN1BBeKLlZxgY8ToIG0ukgI/edit?usp=sharing
   
@@ -9,6 +8,7 @@
 1. **SQL Server:** Chạy file `.sql` do TV2 cung cấp để tạo database và bảng.
 2. **Backend:** Cài thư viện, cấu hình chuỗi kết nối database rồi khởi chạy API.
 3. **Frontend:** Mở `frontend/index.html` bằng Live Server trong VS Code. Nếu đổi cổng Backend thì sửa biến `API_BASE` trong `frontend/js/api.js`.
+4. Demo Web: vào docx-testing tải prototype.html về chạy demo web.
 
 ## Báo cáo triển khai
 - Kiến trúc: Frontend (HTML/CSS/JS) <-> Backend API <-> SQL Server.
