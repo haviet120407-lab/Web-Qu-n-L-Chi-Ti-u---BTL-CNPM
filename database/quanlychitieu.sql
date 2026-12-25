@@ -1,31 +1,21 @@
--- =========================================================
+-
 -- DỰ ÁN : QUẢN LÝ CHI TIÊU CÁ NHÂN (MVP - BTL CNPM)
 -- FILE  : database/quanlychitieu.sql
 -- MÔ TẢ : Tạo CSDL QuanLyChiTieu (3 bảng & 28 giao dịch mẫu)
 -- =========================================================
-
--- =========================================================
--- BƯỚC 1: Tạo Database (an toàn khi chạy lại nhiều lần)
--- =========================================================
+-- BƯỚC 1: Tạo Database
 IF DB_ID(N'QuanLyChiTieu') IS NULL
     CREATE DATABASE QuanLyChiTieu;
 GO
-
--- =========================================================
 -- BƯỚC 2: Chọn Database & xóa bảng cũ theo thứ tự con -> cha
 -- (Giúp chạy lại script sạch dữ liệu, reset IDENTITY về 1)
--- =========================================================
 USE QuanLyChiTieu;
 GO
-
 DROP TABLE IF EXISTS GiaoDich;
 DROP TABLE IF EXISTS DanhMuc;
 DROP TABLE IF EXISTS NguoiDung;
 GO
-
--- =========================================================
 -- BƯỚC 3: Tạo 3 bảng chính
--- =========================================================
 CREATE TABLE NguoiDung (
     MaNguoiDung INT IDENTITY(1,1) PRIMARY KEY,
     HoTen NVARCHAR(100) NOT NULL,
@@ -77,13 +67,10 @@ CREATE TABLE GiaoDich (
         CHECK (SoTien > 0)
 );
 GO
-
--- =========================================================
--- BƯỚC 4: Chèn dữ liệu mẫu (2 user, 10 danh mục, 28 giao dịch)
+-- BƯỚC 4: Chèn dữ liệu (2 user, 10 danh mục, 28 giao dịch)
 -- Ghi chú: Hai tài khoản mẫu trong quanlychitieu.sql chỉ phục vụ
 -- kiểm thử truy vấn trên SSMS. Khi chạy web thật, người dùng tạo
 -- tài khoản mới qua chức năng Đăng ký; mật khẩu được mã hóa bằng bcrypt.
--- =========================================================
 INSERT INTO NguoiDung (HoTen, Email, MatKhauMaHoa)
 VALUES
     (N'Nguyễn Minh Anh', 'minhanh@example.com', 'demo_bcrypt_placeholder_user1'),
@@ -141,10 +128,8 @@ VALUES
     (2, 10,  150000, N'Đổ xăng và rửa xe',                '2026-12-11');
 GO
 
--- =========================================================
 -- BƯỚC 5: Kiểm tra nhanh số lượng dòng & dữ liệu mẫu
 -- (Kỳ vọng: NguoiDung = 2 | DanhMuc = 10 | GiaoDich = 28)
--- =========================================================
 SELECT N'NguoiDung' AS TenBang, COUNT(*) AS SoDong FROM NguoiDung
 UNION ALL
 SELECT N'DanhMuc', COUNT(*) FROM DanhMuc
