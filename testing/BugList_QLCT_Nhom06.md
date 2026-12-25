@@ -15,4 +15,4 @@
 
 ## Quy trình xác nhận trạng thái
 
-Một phát hiện chỉ được chuyển sang **Đã sửa** khi có thay đổi mã nguồn/tài liệu tương ứng và kết quả kiểm tra lại đạt yêu cầu. Với các lỗi liên quan đến bảo mật, cần xác nhận việc thay placeholder, rà soát lịch sử repository và thay mới bí mật có khả năng đã bị lộ.
+Một phát hiện chỉ được chuyển sang **Đã sửa** khi có thay đổi mã nguồn/tài liệu tương ứng và kết quả kiểm tra lại đạt yêu cầu. 
