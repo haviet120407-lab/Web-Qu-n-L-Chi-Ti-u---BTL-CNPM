@@ -95,16 +95,17 @@
           tbody.innerHTML = `<tr><td colspan="5">Không có giao dịch phù hợp.</td></tr>`;
           return;
         }
-        tbody.innerHTML = list.map(t => `
+        window.currentTransactions = list;
+        tbody.innerHTML = list.map((t, index) => `
           <tr>
-            <td>${t.date || ""}</td>
-            <td>${t.categoryName || t.category || ""}</td>
-            <td>${t.note || ""}</td>
+            <td>${escapeHTML(t.date || "")}</td>
+            <td>${escapeHTML(t.categoryName || t.category || "")}</td>
+            <td>${escapeHTML(t.note || "")}</td>
             <td class="${t.type === "income" ? "income" : "expense"}">
               ${t.type === "income" ? "+" : "-"}${formatVND(t.amount)}
             </td>
             <td>
-              <button class="secondary" style="width:auto;padding:4px 8px;" onclick='editTx(${JSON.stringify(t)})'>Sửa</button>
+              <button class="secondary" style="width:auto;padding:4px 8px;" onclick='editTxByIndex(${index})'>Sửa</button>
               <button style="width:auto;padding:4px 8px;background:#dc2626;" onclick="deleteTx('${t.id}')">Xóa</button>
             </td>
           </tr>
@@ -113,6 +114,8 @@
         tbody.innerHTML = `<tr><td colspan="5" class="error">${e.message}</td></tr>`;
       }
     }
+
+    function editTxByIndex(index) { editTx(window.currentTransactions[index]); }
 
     function editTx(t) {
       document.getElementById("tx-id").value = t.id;
